@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Show</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- SEGNAPUNTI IN ALTO (il titolo del gioco appare solo a fine presentazione) -->
+  <header class="topbar">
+    <div class="brand" id="top-brand">IL GIOCO</div>
+
+        <div class="teams">
+      <div class="team-card team-yellow">
+        <div>
+          <div class="team-name" id="hud-name-yellow">Squadra Gialla</div>
+        </div>
+        <div class="score-box">
+          <button type="button" onclick="adjustScore('yellow', -100)">−</button>
+          <span id="score-yellow">0</span>
+          <button type="button" onclick="adjustScore('yellow', 100)">+</button>
+        </div>
+      </div>
+
+      <div class="team-card team-green">
+        <div>
+          <div class="team-name" id="hud-name-green">Squadra Verde</div>
+        </div>
+        <div class="score-box">
+          <button type="button" onclick="adjustScore('green', -100)">−</button>
+          <span id="score-green">0</span>
+          <button type="button" onclick="adjustScore('green', 100)">+</button>
+        </div>
+      </div>
+
+      <div class="team-card team-blue">
+        <div>
+          <div class="team-name" id="hud-name-blue">Squadra Blu</div>
+        </div>
+        <div class="score-box">
+          <button type="button" onclick="adjustScore('blue', -100)">−</button>
+          <span id="score-blue">0</span>
+          <button type="button" onclick="adjustScore('blue', 100)">+</button>
+        </div>
+      </div>
+
+      <div class="team-card team-pink">
+        <div>
+          <div class="team-name" id="hud-name-pink">Squadra Rosa</div>
+        </div>
+        <div class="score-box">
+          <button type="button" onclick="adjustScore('pink', -100)">−</button>
+          <span id="score-pink">0</span>
+          <button type="button" onclick="adjustScore('pink', 100)">+</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <!-- SCHERMATA 0: LOBBY + BUZZER QR -->
+    <section id="screen-lobby" class="screen is-active">
+      <div>
+        <div class="eyebrow">PRIMA DI INIZIARE &middot; BUZZER</div>
+        <h1>Pronti a giocare?</h1>
+        <p class="lead">
+          Scannerizzate il QR code qui sotto, inserite il codice che vi dar&ograve; e mettete il colore della squadra che vi &egrave; stata assegnata.
+        </p>
+      </div>
+
+      <div class="lobby-grid">
+        <div class="qr-box">
+          <img id="buzzer-qr-img" alt="QR Code Buzzer" />
+          <div id="buzzer-qr-caption" class="qr-caption"></div>
+        </div>
+
+        <div class="lobby-controls">
+          <div class="team-names-setup" id="team-names-setup">
+            <div class="setup-title">Nomi Squadre (opzionale, modificabile solo prima del via)</div>
+            <div class="setup-inputs-grid">
+              <label class="setup-field setup-yellow">
+                <span>Squadra Gialla</span>
+                <input type="text" id="input-team-yellow" maxlength="22" placeholder="Squadra Gialla" oninput="updateTeamNameInput('yellow', this.value)" />
+              </label>
+              <label class="setup-field setup-green">
+                <span>Squadra Verde</span>
+                <input type="text" id="input-team-green" maxlength="22" placeholder="Squadra Verde" oninput="updateTeamNameInput('green', this.value)" />
+              </label>
+              <label class="setup-field setup-blue">
+                <span>Squadra Blu</span>
+                <input type="text" id="input-team-blue" maxlength="22" placeholder="Squadra Blu" oninput="updateTeamNameInput('blue', this.value)" />
+              </label>
+              <label class="setup-field setup-pink">
+                <span>Squadra Rosa</span>
+                <input type="text" id="input-team-pink" maxlength="22" placeholder="Squadra Rosa" oninput="updateTeamNameInput('pink', this.value)" />
+              </label>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary big-btn" onclick="startGameFromLobby()">
+            Iniziamo da qui
+          </button>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHERMATA 1: ROUND MUSICALE -->
+    <section id="screen-music" class="screen">
+      <div>
+        <div class="eyebrow">ROUND 01 &middot; INDOVINA LE 6 CANZONI</div>
+        <h1>Scopriamo le 6 categorie</h1>
+        <p class="lead">
+          State per ascoltare un medley di 6 brani: indovinate ogni canzone per guadagnare <strong>100 punti</strong> a brano e svelare cos&igrave; le 6 categorie del gioco.
+        </p>
+      </div>
+
+      <div class="master-audio-box">
+        <audio id="music-round-player" controls preload="auto"></audio>
+      </div>
+
+      <div id="music-grid" class="music-grid"></div>
+
+      <div class="music-hook-strip" id="music-hook-strip">
+        <span class="callout-inline" id="pre-know-cats">Ma ora che sappiamo quali siano le categorie,</span>
+        <span class="question-inline" id="pre-what-game">a cosa giochiamo?</span>
+      </div>
+
+      <div class="actions-bar">
+        <button type="button" class="btn-secondary" onclick="goToScreen('screen-lobby')">
+          &larr; Lobby
+        </button>
+        <button type="button" class="btn-primary" onclick="goToScreen('screen-intro')">
+          Avanti: Presentazione &rarr;
+        </button>
+      </div>
+    </section>
+
+        <!-- SCHERMATA 2: PRESENTAZIONE -->
+    <section id="screen-intro" class="screen">
+      <div class="intro-toolbar">
+        <div class="sync-pill">
+          <span id="sync-status">Presentazione</span>
+          <span id="intro-clock" class="clock">00:00</span>
+        </div>
+
+        <div class="toolbar-buttons">
+          <button type="button" class="btn-secondary" onclick="restartIntroScene()">↻ Ricomincia</button>
+          <button type="button" class="btn-primary" onclick="unlockGameTitle(); goToScreen('screen-rules')">Regolamento →</button>
+        </div>
+      </div>
+
+      <div id="intro-notice" class="notice"></div>
+
+      <div class="cinema-box" id="cinema-box">
+        <div class="scene center-scene is-active" data-scene="1">
+          <div class="format-banner is-visible" id="format-banner">Da un format di <strong>La Sedia a 2 Gambe</strong></div>
+
+          <div class="title-reveal is-visible" id="main-game-title">
+            <div class="erm-title" id="final-game-title">ERM, ACTUALLY!</div>
+            <img id="game-logo-img" class="game-logo-img" alt="Logo Erm, Actually!" />
+          </div>
+
+          <div class="host-banner" id="host-banner">
+            Presentato dal vostro <span id="host-adj" class="adj-friendly">amichevole</span> <span id="host-name">Forre</span> di quartiere.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHERMATA 3: REGOLAMENTO -->
+    <section id="screen-rules" class="screen">
+      <div>
+        <div class="eyebrow" id="rules-eyebrow">IL REGOLAMENTO</div>
+        <h1>Pronti a scovare gli errori?</h1>
+      </div>
+
+      <div class="rules-panel rules-panel-full">
+        <ul class="rules-list rules-list-full" id="rules-list"></ul>
+      </div>
+
+      <div class="actions-bar">
+        <button type="button" class="btn-secondary" onclick="goToScreen('screen-intro')">&larr; Torna alla Presentazione</button>
+        <button type="button" class="btn-primary" onclick="goToScreen('screen-example')">Avanti: Vedi l'Esempio &rarr;</button>
+      </div>
+    </section>
+
+    <!-- SCHERMATA 4: ESEMPIO DEDICATO (LA DIVINA COMMEDIA) -->
+    <section id="screen-example" class="screen">
+      <div class="example-header">
+        <div>
+          <div class="eyebrow">L'ESEMPIO &middot; PROVA SUL CAMPO</div>
+          <h1 class="example-title" id="example-title">La Divina Commedia</h1>
+        </div>
+        <div class="example-controls">
+          <button type="button" class="btn-secondary" onclick="prevExampleStep()">&larr; Indietro</button>
+          <button type="button" class="btn-primary" onclick="nextExampleStep()">Passo successivo &rarr;</button>
+          <button type="button" class="btn-secondary" onclick="resetExampleSteps()">Ricomincia</button>
+        </div>
+      </div>
+
+      <div class="example-section example-section-full" id="example-section">
+        <div class="example-players-bar" id="example-players-bar"></div>
+
+        <div class="example-passage-box example-passage-box-full" id="example-passage"></div>
+
+        <div class="example-event-card" id="example-event-card"></div>
+
+        <div class="example-final-banner" id="example-final-banner"></div>
+      </div>
+
+      <div class="actions-bar">
+        <button type="button" class="btn-secondary" onclick="goToScreen('screen-rules')">&larr; Torna al Regolamento</button>
+        <button type="button" class="btn-primary" onclick="goToScreen('screen-board')">Vai alla Lobby Livelli &rarr;</button>
+      </div>
+    </section>
+
+    <!-- SCHERMATA 5: LOBBY LIVELLI (TABELLONE CATEGORIE E PUNTEGGI) -->
+    <section id="screen-board" class="screen">
+      <div class="board-header">
+        <div>
+          <div class="eyebrow">LOBBY LIVELLI &middot; SCEGLI CATEGORIA E DIFFICOLT&Agrave;</div>
+          <h1 class="board-title">Tabellone delle Categorie</h1>
+        </div>
+      </div>
+
+      <div class="board-grid" id="board-grid"></div>
+
+      <div class="board-footer">
+        <button type="button" class="btn-secondary" onclick="goToScreen('screen-example')">&larr; Esempio</button>
+      </div>
+    </section>
+
+    <!-- SCHERMATA 6: LIVELLO ATTIVO -->
+    <section id="screen-level" class="screen">
+      <div class="level-header">
+        <div>
+          <div class="eyebrow" id="level-eyebrow">CATEGORIA &middot; PUNTI</div>
+          <h1 class="level-title" id="level-title">Titolo Livello</h1>
+        </div>
+        <div class="level-header-actions">
+          <button type="button" class="btn-primary" id="toggle-correction-btn" onclick="toggleLevelCorrection()">
+            Mostra Errori
+          </button>
+          <button type="button" class="btn-secondary" id="toggle-played-btn" onclick="toggleCurrentLevelPlayed()">
+            Segna come giocato
+          </button>
+          <button type="button" class="btn-secondary" onclick="goToScreen('screen-board')">
+            &larr; Lobby Livelli
+          </button>
+        </div>
+      </div>
+
+      <div class="level-body">
+        <div class="level-mode-banner" id="level-mode-banner">TESTO DA LEGGERE (3 ERRORI NASCOSTI)</div>
+        <div class="level-text-box" id="level-text-box"></div>
+        <div class="level-quick-points" id="level-quick-points"></div>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- MODALE SETUP ROUND GAMBLING -->
+  <div id="gambling-setup-modal" class="gambling-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gambling-modal-title" hidden>
+    <div class="gambling-modal-card cat-theme-casino">
+      <div class="gambling-modal-header">
+        <div>
+          <div class="gambling-modal-kicker" id="gambling-modal-kicker">GAMBLING &middot; SETUP TAVOLO</div>
+          <h2 class="gambling-modal-title" id="gambling-modal-title">Puntata Livello</h2>
+        </div>
+        <button type="button" class="gambling-close-btn" onclick="closeGamblingSetupModal()" aria-label="Chiudi pannello">&times;</button>
+      </div>
+
+      <div class="gambling-modal-grid">
+        <div class="gambling-step-box">
+          <div class="gambling-step-label">1. Chi chiama il livello (Caller)</div>
+          <div id="gambling-caller-list" class="gambling-caller-list"></div>
+        </div>
+
+        <div class="gambling-step-box">
+          <div class="gambling-step-label">2. Puntata sul tavolo (Stake)</div>
+          <div class="gambling-stake-row">
+            <label for="gambling-stake-input" class="gambling-stake-sub">Importo (S)</label>
+            <input type="number" id="gambling-stake-input" class="gambling-stake-input" min="0" step="50" oninput="onGamblingStakeInput(this.value)" />
+          </div>
+          <div class="gambling-quick-btns">
+            <button type="button" class="gambling-preset-btn" onclick="setGamblingPreset('min')">Min</button>
+            <button type="button" class="gambling-preset-btn" onclick="setGamblingPreset('half')">Met&agrave;</button>
+            <button type="button" class="gambling-preset-btn" onclick="setGamblingPreset('max')">Max / All-In</button>
+          </div>
+          <div id="gambling-stake-meta" class="gambling-stake-meta"></div>
+        </div>
+      </div>
+
+      <div class="gambling-step-box gambling-participants-box">
+        <div class="gambling-step-label">3. Partecipanti al tavolo (chi resta muto rischia &minus;S)</div>
+        <div id="gambling-participants-list" class="gambling-participants-list"></div>
+      </div>
+
+      <div class="gambling-modal-footer">
+        <button type="button" class="gambling-cancel-btn" onclick="closeGamblingSetupModal()">Annulla</button>
+        <button type="button" id="gambling-confirm-btn" class="gambling-confirm-btn" onclick="confirmGamblingSetup()">Conferma e Apri Livello</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
